@@ -211,6 +211,8 @@ function gcEvent(path){
     border:2px solid var(--line); border-top:8px solid var(--accent, var(--blue));
   }
   .topic-card:hover{transform:translateY(-4px); box-shadow:0 14px 30px rgba(30,42,58,0.24)}
+  a.topic-card{display:block; text-decoration:none; color:inherit}
+  .topic-card.lab-tile::after{content:"Try it \2192"}
   .topic-card::after{
     content:"Practise \2192"; display:block; margin-top:14px; width:fit-content;
     background:var(--accent, var(--blue)); color:#fff; font-weight:800;
@@ -880,7 +882,14 @@ function renderTopics(){
         <div class="progress-track"><div class="progress-fill" style="width:${pct}%; background:${topicColors[b.color]}"></div></div>
         <div class="progress-label"><span>Mastery: ${pct}%</span><span>${correct}/${attempted} correct</span></div>
       </div>`;
-  }).join('');
+  }).join('') + `
+      <a class="topic-card lab-tile" href="spelling-lab.html" style="--accent:${topicColors.green}; --accent-soft:${topicColorsLight.green}" onclick="gcEvent('click/spelling-lab-tile')">
+        <div class="topic-head">
+          <span class="topic-icon">🧪</span>
+          <span class="topic-name">Spelling Lab</span>
+        </div>
+        <div class="topic-sub">New ways to practise both lists: listen and write, spot it, missing letters, prefixes. Find what works for you.</div>
+      </a>`;
 }
 
 function renderHeaderStats(){
