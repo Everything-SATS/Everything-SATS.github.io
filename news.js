@@ -26,6 +26,7 @@ var SATS_NEWS = [
     ".sn-item{position:absolute;left:0;right:0;top:0;opacity:0;transform:translateY(100%);transition:transform .6s ease,opacity .6s ease}" +
     ".sn-item.on{opacity:1;transform:none}" +
     ".sn-item.off{opacity:0;transform:translateY(-100%)}" +
+    ".sn-item b{font-weight:800;color:#ffe08a}" +
     ".sn-item a{color:#f3c74f;font-weight:800;white-space:nowrap;margin-left:4px}" +
     ".sn-ctl{flex:0 0 auto;display:flex;gap:4px;align-self:flex-start}" +
     ".sn-ctl button{font:inherit;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:8px;width:30px;height:28px;cursor:pointer;line-height:1}" +
