@@ -479,7 +479,13 @@ const ALLWORDS = new Set([].concat(WORD_LISTS.y34, WORD_LISTS.y56, WORD_LISTS.pr
 function misspell(word, real) {
   const w = word.toLowerCase(), cap = word[0] !== w[0];
   const types = {};
-  const add = (t, c) => { if (c && !/(.)\1\1/.test(c) && c !== w && c.length >= 3 && !real.has(c) && !(misspell.REAL || []).includes(c)) (types[t] = types[t] || new Set()).add(c); };
+  // user, 2026-12-11: "cuntroversy" was offered for controversy. Never make a
+  // misspelling that contains a rude word the real word doesn't already contain.
+  const RUDE = ['cunt','fuck','fuk','shit','piss','cock','dick','twat','wank','slut','whor','fag','nig','bitch','bastard',
+    'arse','ass','tit','crap','bum','poo','wee','willy','boob','porn','sex','rape','nazi','homo','cum','puss','prick',
+    'spaz','retard','damn','bollo','turd','fart','knob','minge','tosser','bugger','sod','pube','anal','anus','penis','vagin','jizz','spunk'];
+  const rude = c => RUDE.some(r => c.includes(r) && !w.includes(r));
+  const add = (t, c) => { if (c && !rude(c) && !/(.)\1\1/.test(c) && c !== w && c.length >= 3 && !real.has(c) && !(misspell.REAL || []).includes(c)) (types[t] = types[t] || new Set()).add(c); };
   const vowels = 'aeiou', noDouble = 'hjkqvwxy';
   // endings
   [['able','ible'],['ible','able'],['ance','ence'],['ence','ance'],['ant','ent'],['ent','ant'],
