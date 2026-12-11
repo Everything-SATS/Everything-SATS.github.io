@@ -349,6 +349,12 @@ function gcEvent(path){
   .working-panel ol li{animation:workingIn .22s ease-out}
   @keyframes workingIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 }
+
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.8em;line-height:1.1;margin:0 .1em}
+.fr-n{border-bottom:2px solid currentColor;padding:0 .15em}
+.fr-d{padding:0 .15em}
+.frac-preview{text-align:center;font-size:.95rem;opacity:.85;margin:6px 0 2px}
+.frac-preview .fp-val{font-size:1.35rem;font-weight:bold}
 </style>
 </head>
 <body>
@@ -483,6 +489,7 @@ function gcEvent(path){
       <input type="text" id="answerInput" inputmode="decimal" placeholder="Type your answer" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
       <button class="btn btn-primary" id="submitBtn" onclick="submitAnswer()">Check</button>
     </div>
+    <div class="frac-preview" id="fracPreview" hidden aria-live="polite"></div>
     <div class="show-me-row">
       <button class="btn btn-ghost btn-small" id="showMeBtn" onclick="showMe()">👀 Show me how</button>
     </div>
@@ -1210,7 +1217,7 @@ function showMe(){
 
   if(workingStep < q.steps.length){
     const li = document.createElement('li');
-    li.innerHTML = q.steps[workingStep];
+    li.innerHTML = fracInHTML(q.steps[workingStep]);
     list.appendChild(li);
     workingStep++;
     btn.textContent = (workingStep < q.steps.length) ? 'Next step \u2192' : 'Show the answer \u2192';
@@ -1253,7 +1260,7 @@ function loadQuestionAt(i){
   document.getElementById('modalTopicTag').style.background = topicColorsLight[topic.color];
   document.getElementById('modalTopicTag').style.color = topicColors[topic.color];
   document.getElementById('sessionProgress').textContent = `Question ${i+1} of ${session.topicIds.length}`;
-  document.getElementById('questionText').textContent = session.currentQ.text;
+  document.getElementById('questionText').innerHTML = fracHTML(session.currentQ.text);
   document.getElementById('answerInput').value = '';
   resetShowMe();
   // A phone's number keypad has no minus, slash or letters, so answers like
@@ -1262,10 +1269,57 @@ function loadQuestionAt(i){
   document.getElementById('answerInput').setAttribute('inputmode',
     /^[0-9.]+$/.test(String(session.currentQ.answer)) ? 'decimal' : 'text');
   document.getElementById('answerInput').disabled = false;
+  updateFracPreview();
   document.getElementById('submitBtn').style.display = 'inline-block';
   document.getElementById('feedbackBox').className = 'feedback-box';
   document.getElementById('nextBtn').style.display = 'none';
   document.getElementById('answerInput').focus();
+}
+
+/* ---------- Fractions: checked by value, shown stacked ----------
+   "1 1/4", "1 and 1/4", "5/4" and "10/8" are all the same number, and the
+   arithmetic paper accepts any of them unless the question asks for a form
+   ("simplest form", "as an improper fraction", "as a whole number and a
+   fraction"). Typed 1 1/4 can look like 11/4, so fractions are drawn stacked. */
+function parseFracAnswer(s){
+  s = String(s).trim().toLowerCase().replace(/\s+/g, ' ').replace(/[\u2044\u2215]/g, '/');
+  let m;
+  if((m = s.match(/^(-?\d+)$/))) return {w:+m[1], n:0, d:1, mixed:false, slash:false};
+  if((m = s.match(/^(-?\d+)\s*\/\s*(\d+)$/))) return +m[2] ? {w:0, n:+m[1], d:+m[2], mixed:false, slash:true} : null;
+  if((m = s.match(/^(\d+)(?:\s+and\s+|\s*\+\s*|\s+)(\d+)\s*\/\s*(\d+)$/))) return +m[3] ? {w:+m[1], n:+m[2], d:+m[3], mixed:true, slash:true} : null;
+  return null;
+}
+function fracParts(f){ return [f.w * f.d + f.n, f.d]; }
+function fracSame(a, b){ const [x,y] = fracParts(a), [p,q] = fracParts(b); return x * q === p * y; }
+function checkFraction(userInput, q){
+  if(!/\//.test(String(q.answer)) && !/\//.test(String(userInput))) return null;
+  const ans = parseFracAnswer(q.answer); if(!ans) return null;
+  const giv = parseFracAnswer(userInput); if(!giv) return false;
+  if(!fracSame(giv, ans)) return false;
+  const t = String(q.text || '');
+  if(/as an improper fraction/i.test(t)) return !giv.mixed && giv.slash;
+  if(/as a whole number and a fraction\.?\s*$/i.test(t) && !/if you need/i.test(t)) return giv.mixed ? giv.n < giv.d : !giv.slash;
+  if(/simplest form/i.test(t)) return (giv.n === 0 || gcd(Math.abs(giv.n), giv.d) === 1) && (!giv.mixed || giv.n < giv.d);
+  return true;
+}
+function fracSpan(n, d){ return `<span class="fr"><span class="fr-n">${n}</span><span class="fr-d">${d}</span></span>`; }
+function fracify(text){ // text only, no tags
+  return text
+    .replace(/(\d+)(?: and |\s+)(\d+)\/(\d+)(?![\d\/])/g, (_, w, n, d) => `${w}\u2009${fracSpan(n, d)}`)
+    .replace(/(?<![\d\/?])(\d+|\?)\/(\d+|\?)(?![\d\/?])/g, (_, n, d) => fracSpan(n, d));
+}
+function fracHTML(s){ return fracify(String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))); }
+function fracInHTML(html){ return String(html).split(/(<[^>]*>)/).map((p, k) => k % 2 ? p : fracify(p)).join(''); }
+function updateFracPreview(){
+  const el = document.getElementById('fracPreview'), input = document.getElementById('answerInput');
+  const q = (typeof session !== 'undefined' && session) ? session.currentQ : null;
+  if(!el || !input || !q) return;
+  const v = input.value.trim(), fracQ = /\//.test(String(q.answer)) || /fraction/i.test(String(q.text));
+  if(!fracQ || input.disabled){ el.hidden = true; return; }
+  const f = v ? parseFracAnswer(v) : null;
+  if(f && f.slash){ el.innerHTML = 'You\u2019ve written: <span class="fp-val">' + fracHTML(f.mixed ? `${f.w} ${f.n}/${f.d}` : `${f.n}/${f.d}`) + '</span>'; }
+  else { el.innerHTML = 'Fractions: type <b>3/4</b>. A whole number and a fraction: leave a space, <b>1 1/4</b>.'; }
+  el.hidden = false;
 }
 
 function normalizeAnswer(s){
@@ -1277,6 +1331,8 @@ function checkAnswer(userInput, q){
   const answerNorm = normalizeAnswer(q.answer);
   const candidates = [answerNorm].concat((q.answerAliases||[]).map(normalizeAnswer));
   if(candidates.includes(given)) return true;
+  const fr = checkFraction(userInput, q);
+  if(fr !== null) return fr;
   // Time-of-day answers (e.g. "10:15"): accept a "." or space instead of the
   // colon, and a missing leading zero -- these are formatting slips, not
   // wrong answers. Handled separately from the numeric fallback below,
@@ -1288,8 +1344,10 @@ function checkAnswer(userInput, q){
     return timeKey(given) === timeKey(answerNorm);
   }
   // tolerant numeric compare (handles "0.30" vs "0.3", trailing zeros, etc.)
-  const numGiven = parseFloat(given);
-  const numAns = parseFloat(q.answer);
+  const plainNum = /^-?[£$]?\d[\d,]*(\.\d+)?$|^-?[£$]?\.\d+$/, ansStr = normalizeAnswer(q.answer);
+  if(!plainNum.test(given) || !/^-?[£$]?\d[\d,]*(\.\d+)?\s*[a-z%°²³]*$|^-?[£$]?\.\d+$/.test(ansStr)) return false;
+  const numGiven = parseFloat(given.replace(/[,£$]/g, ''));
+  const numAns = parseFloat(ansStr.replace(/[,£$]/g, ''));
   if(!isNaN(numGiven) && !isNaN(numAns) && Math.abs(numGiven - numAns) < 0.005) return true;
   return false;
 }
@@ -1320,14 +1378,15 @@ function submitAnswer(){
   document.getElementById('feedbackTitle').innerHTML = correct
     ? bagChoice('correct-msg', CORRECT_MESSAGES)
     : bagChoice('incorrect-msg', INCORRECT_MESSAGES);
-  const stepsHtml = q.steps.map(s => `<li>${s}</li>`).join('');
+  const stepsHtml = q.steps.map(s => `<li>${fracInHTML(s)}</li>`).join('');
   document.getElementById('feedbackBody').innerHTML = `
     ${correct ? '' : `<p style="margin:0 0 10px">Here’s the working for full marks — have a read through, then try one like it again in a bit:</p>`}
     <ol class="working-steps">${stepsHtml}</ol>
-    <div class="final-answer">Full-marks answer: ${typeof q.answer === 'number' ? commas(q.answer) : q.answer}</div>
+    <div class="final-answer">Full-marks answer: ${typeof q.answer === 'number' ? commas(q.answer) : fracHTML(q.answer)}</div>
   `;
 
   input.disabled = true;
+  updateFracPreview();
   document.getElementById('submitBtn').style.display = 'none';
   document.getElementById('nextBtn').style.display = 'inline-block';
   document.getElementById('nextBtn').focus();
@@ -1341,6 +1400,7 @@ function nextQuestion(){
 function openModal(){ document.getElementById('overlay').classList.add('show'); }
 function closeModal(){ document.getElementById('overlay').classList.remove('show'); }
 
+document.getElementById('answerInput').addEventListener('input', updateFracPreview);
 document.getElementById('answerInput').addEventListener('keydown', (e) => {
   if(e.key === 'Enter'){
     e.preventDefault();
