@@ -4,6 +4,8 @@
    id must be unique; a new id at the top brings the banner back for anyone
    who closed it. Loaded by <script src="news.js"> at the start of <body>. */
 var SATS_NEWS = [
+  { id: "2026-12-11-exam-technique", text: "<b>New: 🎯 Exam technique.</b> Tips for every SATs paper, the maths formulas to learn, and how to stay calm.", link: "exam-technique.html", cta: "Read the tips" },
+  { id: "2026-12-11-every-word", text: "<b>Spelling Lab:</b> test yourself on <b>every word</b> in a list. Stop any time and carry on later.", link: "spelling-lab.html", cta: "Try it" },
   { id: "2026-12-11-lab-norepeat", text: "<b>Spelling Lab:</b> no word repeats until you've used the whole list, then it's jumbled for round 2.", link: "spelling-lab.html", cta: "Try it" },
   { id: "2026-12-11-lab", text: "<b>New: 🧪 Spelling Lab.</b> Five ways to practise spellings. Mix them to find what helps you remember best.", link: "spelling-lab.html", cta: "Open the Lab" },
   { id: "2026-12-11-fractions", text: "<b>Fractions:</b> type mixed numbers with a space, like <b>1 1/4</b>. Fractions now show stacked, so they're easy to read.", link: "arithmetic.html", cta: "Practise" },

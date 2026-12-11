@@ -83,6 +83,11 @@ function gcEvent(path){
   :root[data-reading-bg]{ --ink:#1E2A3A; --ink-soft:#5C6B7E; }
 
 
+  .lab-colours{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;background:rgba(255,255,255,.18);border-radius:999px;padding:6px 14px;margin:6px auto 10px;color:#fff;font-weight:700;font-size:.9rem}
+  .lab-sw{width:24px;height:24px;border-radius:50%;border:2px solid rgba(0,0,0,.25);cursor:pointer;padding:0}
+  .lab-sw.active{border:3px solid #1E2A3A;box-shadow:0 0 0 2px #fff}
+  .lab-back{display:flex;justify-content:flex-start;margin:-6px 0 6px}
+  .lab-back button{font-size:.9rem;padding:6px 12px}
   .lab-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:12px 0}
   .lab-row label{font-size:.92rem;color:var(--ink)}
   .lab select{font:inherit;font-size:16px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg-alt);color:var(--ink);max-width:100%}
@@ -131,6 +136,7 @@ function gcEvent(path){
   <h1>🧪 Spelling Lab</h1>
   <p>Everybody learns differently. Try new ways to practise spellings, or mix them all and find out what helps you remember best.</p>
   <button class="home-btn" onclick="location.href='index.html'" aria-label="Back to Everything SATS home">🏠</button>
+  <div style="text-align:center"><div class="lab-colours">🎨 Background colour: <button class="lab-sw" type="button" style="background:#FFFFFF" data-bg="white" title="White" aria-label="White background"></button><button class="lab-sw" type="button" style="background:#FDF6E3" data-bg="cream" title="Cream" aria-label="Cream background"></button><button class="lab-sw" type="button" style="background:#E8F2FB" data-bg="blue" title="Blue" aria-label="Blue background"></button><button class="lab-sw" type="button" style="background:#EAF7EC" data-bg="green" title="Green" aria-label="Green background"></button><button class="lab-sw" type="button" style="background:#FCEAEF" data-bg="rose" title="Rose" aria-label="Rose background"></button><button class="lab-sw" type="button" style="background:#EDEEF0" data-bg="grey" title="Grey" aria-label="Grey background"></button><button class="lab-sw" type="button" style="background:#FFF6C2" data-bg="yellow" title="Yellow" aria-label="Yellow background"></button><button class="lab-sw" type="button" style="background:#FDE6D4" data-bg="peach" title="Peach" aria-label="Peach background"></button><button class="lab-sw" type="button" style="background:#FBDDBB" data-bg="orange" title="Orange" aria-label="Orange background"></button><button class="lab-sw" type="button" style="background:#ECE3F9" data-bg="lilac" title="Lilac" aria-label="Lilac background"></button><button class="lab-sw" type="button" style="background:#D9F3F1" data-bg="aqua" title="Aqua" aria-label="Aqua background"></button></div></div>
   <div class="section-nav">
     <a href="arithmetic.html">🔢 Arithmetic</a>
     <a href="reasoning.html">🧩 Reasoning</a>
@@ -140,6 +146,7 @@ function gcEvent(path){
     <a href="past-papers.html">📄 Past Papers</a>
     <a href="mock-papers.html">📝 Mock Papers</a>
     <a href="word-lists.html">📋 Word Lists</a>
+    <a href="exam-technique.html">🎯 Exam Tips</a>
     <a href="teachers.html">🎉 Class Quiz</a>
   </div>
 </header>
@@ -165,6 +172,7 @@ function gcEvent(path){
 </div>
 
 <div class="notice-card" id="test" hidden>
+  <div class="lab-back"><button class="alt" id="back" type="button">← Back to options</button></div>
   <div class="num" id="num"></div>
   <div class="method" id="method" hidden></div>
   <div class="big" id="big" hidden></div>
@@ -217,7 +225,12 @@ function gcEvent(path){
 </script>
 <script>
 function loadReadingBg(){ try{ return localStorage.getItem('sats_reading_bg') || 'white'; }catch(e){ return 'white'; } }
-(function(){ const bg = loadReadingBg(); if(bg !== 'white') document.documentElement.setAttribute('data-reading-bg', bg); })();
+function applyReadingBg(){ const bg = loadReadingBg();
+  if(bg === 'white') document.documentElement.removeAttribute('data-reading-bg'); else document.documentElement.setAttribute('data-reading-bg', bg);
+  document.querySelectorAll('.lab-sw').forEach(el => el.classList.toggle('active', el.dataset.bg === bg)); }
+function setReadingBg(bg){ try{ localStorage.setItem('sats_reading_bg', bg); }catch(e){} applyReadingBg(); if(typeof gcEvent === 'function') gcEvent('reading-bg/spelling-lab/' + bg); }
+applyReadingBg();
+document.addEventListener('DOMContentLoaded', () => { document.querySelectorAll('.lab-sw').forEach(b => b.onclick = () => setReadingBg(b.dataset.bg)); applyReadingBg(); });
 </script>
 <script>
 const WORD_LISTS = {
@@ -696,6 +709,13 @@ if($('resume')) $('resume').onclick = () => {
   MODE = FULL.mode; BAND = FULL.band; total = FULL.order.length;
   results = FULL.results; step = results.length;
   begin();
+};
+// user, 2026-12-11: you must always be able to get back to the options.
+// An every-word test is saved after each answer, so it can be carried on later.
+if($('back')) $('back').onclick = () => {
+  if(synth){ readToken++; synth.cancel(); }
+  FULL = null; $('test').hidden = true; $('done').hidden = true; $('setup').hidden = false;
+  drawStats(); drawDeckInfo(); drawResume(); window.scrollTo(0, 0);
 };
 if($('stop')) $('stop').onclick = () => { if(synth){ readToken++; synth.cancel(); } finish(true); };
 function next(){
