@@ -156,6 +156,7 @@ function gcEvent(path){
     <label>Words: <select id="band"><option value="y34">Year 3–4 list</option><option value="y56" selected>Year 5–6 list</option><option value="mix">Both lists</option><option value="pre">Prefixes (un, dis, im, il, ir...)</option></select></label>
     <label>How many: <select id="count"><option>10</option><option selected>20</option><option>30</option></select></label>
   </div>
+  <p class="small" id="deckInfo" style="text-align:center;margin:4px 0 0"></p>
   <div class="lab-row" id="voiceRow"><label>Voice: <select id="voice"></select></label></div>
   <div class="lab-row"><button id="start">▶ Start</button></div>
   <div class="stats"></div>
@@ -598,38 +599,64 @@ async function readItem(){
   if(t === readToken) $('again').classList.remove('speaking');
 }
 
-/* ---------- Choosing words ---------- */
+/* ---------- Choosing words: one jumbled deck per word set ----------
+   user, 2026-12-11: no word repeats, in any format, until every word in the
+   list has been used; then jumble them up and start the count again. Every
+   format draws its NEW words from the same saved deck. (Check-backs in Mix
+   are deliberate re-tests of earlier words, so they don't use up the deck.)
+   A word only counts as used once it has been answered. */
 const has = w => SENTENCES[w] && new RegExp('\\b' + w + '\\b', 'i').test(SENTENCES[w]);
-function bandWords(){
-  const b = $('band').value;
+const BAND_NAMES = {y34: 'Year 3–4 list', y56: 'Year 5–6 list', mix: 'Both lists', pre: 'Prefixes'};
+function bandWords(b){
   if(b === 'mix') return WORD_LISTS.y34.concat(WORD_LISTS.y56).filter(has);
   return WORD_LISTS[b].filter(has);
 }
-function pickNew(n, skip){
-  const all = bandWords();
-  let fresh = shuffle(all.filter(w => !S.words[w] && !skip.has(w)));
-  if(fresh.length < n) fresh = fresh.concat(shuffle(all.filter(w => S.words[w] && S.words[w].checked && !skip.has(w))));
-  return fresh.slice(0, n);
+const DECK_KEY = 'sats_lab_decks_v1';
+let DECKS = {};
+try { DECKS = JSON.parse(localStorage.getItem(DECK_KEY)) || {}; } catch(e) {}
+function saveDecks(){ try { localStorage.setItem(DECK_KEY, JSON.stringify(DECKS)); } catch(e) {} }
+function deck(b){
+  const all = bandWords(b);
+  let d = DECKS[b];
+  const same = d && Array.isArray(d.order) && d.order.length === all.length && all.every(w => d.order.includes(w));
+  if(!same) d = DECKS[b] = {order: shuffle(all.slice()), pos: 0, round: 1};
+  if(d.pos >= d.order.length){
+    // new round: jumble again, keeping the last few words of the old round
+    // away from the start of the new one so nothing comes straight back
+    const recent = new Set(d.order.slice(-10)), fresh = shuffle(d.order.slice());
+    const head = fresh.filter(w => !recent.has(w)), tail = fresh.filter(w => recent.has(w));
+    d.order = head.slice(0, 10).concat(shuffle(tail.concat(head.slice(10))));
+    d.pos = 0; d.round = (d.round || 1) + 1;
+  }
+  return d;
+}
+const peekWord = b => { const d = deck(b); return d.order[d.pos]; };
+function useWord(b, w){ const d = deck(b); if(d.order[d.pos] === w){ d.pos++; saveDecks(); } }
+function deckLine(b){
+  const d = deck(b), n = d.order.length;
+  return BAND_NAMES[b] + ': word ' + Math.min(d.pos + 1, n) + ' of ' + n + (d.round > 1 ? ' · round ' + d.round : '');
+}
+function drawDeckInfo(){
+  const el = $('deckInfo'); if(!el) return;
+  const b = $('band').value, d = deck(b), n = d.order.length;
+  el.innerHTML = '<b>' + BAND_NAMES[b] + ':</b> ' + d.pos + ' of ' + n + ' words used' + (d.round > 1 ? ' in round ' + d.round : '')
+    + '. New words come in a jumbled order and none repeat, in any format, until all ' + n + ' have been used.';
 }
 
 /* ---------- A session ---------- */
-let MODE, total, queue, item, step, results, answered, lookPhase;
+let MODE, BAND, total, item, step, results, answered, lookPhase;
 $('start').onclick = () => {
-  MODE = $('mode').value; total = +$('count').value; step = 0; results = [];
-  queue = pickNew(total, new Set());
+  MODE = $('mode').value; BAND = $('band').value; total = +$('count').value; step = 0; results = [];
   $('setup').hidden = true; $('done').hidden = true; $('test').hidden = false;
   if(typeof gcEvent === 'function') gcEvent('start/spelling-lab/' + MODE + '/' + $('band').value);
   next();
 };
 function next(){
   if(step >= total){ finish(); return; }
-  const d = MODE === 'mix' ? due().filter(w => !results.some(r => r.w === w && r.how !== 'recall' && r.step > step - CHECK_GAP)) : [];
-  if(d.length && (Math.random() < 0.4 || !queue.length)) item = {w: shuffle(d)[0], how: 'recall'};
-  else {
-    if(!queue.length) queue = pickNew(1, new Set(results.map(r => r.w)));
-    const w = queue.shift();
-    item = {w, how: MODE === 'mix' ? assign() : MODE};
-  }
+  const inBand = new Set(bandWords(BAND));
+  const d = MODE === 'mix' ? due().filter(w => inBand.has(w) && !results.some(r => r.w === w && r.how !== 'recall' && r.step > step - CHECK_GAP)) : [];
+  if(d.length && Math.random() < 0.4) item = {w: shuffle(d)[0], how: 'recall'};
+  else item = {w: peekWord(BAND), how: MODE === 'mix' ? assign() : MODE, fresh: true};
   step++; show();
 }
 
@@ -657,7 +684,7 @@ function show(){
   const w = item.w, how = item.how, tag = how === 'recall'
     ? '🔁 Check-back: do you still remember this one?'
     : (MODE === 'mix' ? METHODS[how].icon + ' ' + METHODS[how].name : '');
-  $('num').textContent = 'Question ' + step + ' of ' + total;
+  $('num').textContent = 'Question ' + step + ' of ' + total + ' · ' + (item.fresh ? deckLine(BAND) : 'a word from earlier');
   $('method').textContent = tag; $('method').hidden = !tag;
   $('feedback').innerHTML = ''; $('next').hidden = true; $('opts').innerHTML = '';
   $('big').hidden = true; $('cover').hidden = true;
@@ -709,6 +736,7 @@ function answer(got, btn){
   if(synth){ readToken++; synth.cancel(); }
   const w = item.w, how = item.how, ok = got.toLowerCase() === w.toLowerCase();
   results.push({w, how, got, ok, step});
+  if(item.fresh) useWord(BAND, w);
   if(btn){
     [...$('opts').children].forEach(b => { b.disabled = true; if(b.textContent === w) b.classList.add('ok'); });
     if(!ok) btn.classList.add('no');
@@ -752,7 +780,8 @@ function finish(){
   drawStats();
   if(MODE !== 'spot') say(s + ' out of ' + results.length + '. Well done!');
 }
-$('restart').onclick = () => { $('done').hidden = true; $('setup').hidden = false; drawStats(); };
+$('restart').onclick = () => { $('done').hidden = true; $('setup').hidden = false; drawStats(); drawDeckInfo(); };
+$('band').addEventListener('change', drawDeckInfo);
 
 /* ---------- What works for me ---------- */
 function drawStats(){
@@ -786,6 +815,7 @@ function drawStats(){
 }
 $('mode').onchange = () => { $('voiceRow').hidden = $('mode').value === 'spot' || $('mode').value === 'look' || $('mode').value === 'gaps'; };
 drawStats();
+drawDeckInfo();
 
 </script>
 </body>
