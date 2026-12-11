@@ -155,11 +155,12 @@ function gcEvent(path){
   </select></label></div>
   <div class="lab-row">
     <label>Words: <select id="band"><option value="y34">Year 3–4 list</option><option value="y56" selected>Year 5–6 list</option><option value="mix">Both lists</option><option value="pre">Prefixes (un, dis, im, il, ir...)</option></select></label>
-    <label>How many: <select id="count"><option>10</option><option selected>20</option><option>30</option></select></label>
+    <label>How many: <select id="count"><option>10</option><option selected>20</option><option>30</option><option value="all">Every word</option></select></label>
   </div>
   <p class="small" id="deckInfo" style="text-align:center;margin:4px 0 0"></p>
   <div class="lab-row" id="voiceRow"><label>Voice: <select id="voice"></select></label></div>
   <div class="lab-row"><button id="start">▶ Start</button></div>
+  <div class="lab-row"><button class="alt" id="resume" hidden></button></div>
   <div class="stats"></div>
 </div>
 
@@ -177,6 +178,7 @@ function gcEvent(path){
   <div class="opts" id="opts"></div>
   <div class="feedback" id="feedback"></div>
   <div class="lab-row"><button id="next" hidden>Next →</button></div>
+  <div class="lab-row"><button class="alt" id="stop" hidden>⏹ Stop here and see my score</button></div>
 </div>
 
 <div class="notice-card" id="done" hidden>
@@ -644,16 +646,58 @@ function drawDeckInfo(){
     + '. New words come in a jumbled order and none repeat, in any format, until all ' + n + ' have been used.';
 }
 
+/* ---------- Every-word test ----------
+   user, 2026-12-11: a test that goes through EVERY word in the chosen list,
+   once each, in a jumbled order. Long (109-213 words), so it saves after each
+   answer and can be stopped and carried on later. It doesn't use the deck and
+   has no check-backs, so it is exactly every word once. */
+const FULL_KEY = 'sats_lab_full_v1';
+let FULL = null; // {band, mode, order, results} while an every-word test runs
+function loadFull(){ try { return JSON.parse(localStorage.getItem(FULL_KEY)); } catch(e) { return null; } }
+function saveFull(){ try { FULL ? localStorage.setItem(FULL_KEY, JSON.stringify(FULL)) : localStorage.removeItem(FULL_KEY); } catch(e) {} }
+const MODE_NAMES = {mix: 'mixed ways', listen: 'listen and write', spot: 'spot the spelling', look: 'look, cover, write', gaps: 'missing letters'};
+function drawCountLabel(){
+  const o = $('count').querySelector('option[value="all"]');
+  if(o) o.textContent = 'Every word (' + bandWords($('band').value).length + ')';
+}
+function drawResume(){
+  const el = $('resume'); if(!el) return;
+  const f = loadFull();
+  if(f && Array.isArray(f.order) && f.results.length < f.order.length){
+    el.hidden = false;
+    el.textContent = '▶ Carry on my every-word test: ' + BAND_NAMES[f.band] + ', ' + MODE_NAMES[f.mode] + ' (' + f.results.length + ' of ' + f.order.length + ' done)';
+  } else el.hidden = true;
+}
+
 /* ---------- A session ---------- */
 let MODE, BAND, total, item, step, results, answered, lookPhase;
-$('start').onclick = () => {
-  MODE = $('mode').value; BAND = $('band').value; total = +$('count').value; step = 0; results = [];
+function begin(){
   $('setup').hidden = true; $('done').hidden = true; $('test').hidden = false;
-  if(typeof gcEvent === 'function') gcEvent('start/spelling-lab/' + MODE + '/' + $('band').value);
+  if($('stop')) $('stop').hidden = !FULL;
   next();
+}
+$('start').onclick = () => {
+  MODE = $('mode').value; BAND = $('band').value; step = 0; results = [];
+  if($('count').value === 'all'){
+    FULL = {band: BAND, mode: MODE, order: shuffle(bandWords(BAND).slice()), results: []};
+    total = FULL.order.length; saveFull();
+  } else { FULL = null; total = +$('count').value; }
+  if(typeof gcEvent === 'function') gcEvent('start/spelling-lab/' + MODE + '/' + BAND + (FULL ? '/every-word' : ''));
+  begin();
 };
+if($('resume')) $('resume').onclick = () => {
+  FULL = loadFull(); if(!FULL) return;
+  MODE = FULL.mode; BAND = FULL.band; total = FULL.order.length;
+  results = FULL.results; step = results.length;
+  begin();
+};
+if($('stop')) $('stop').onclick = () => { if(synth){ readToken++; synth.cancel(); } finish(true); };
 function next(){
   if(step >= total){ finish(); return; }
+  if(FULL){
+    item = {w: FULL.order[step], how: MODE === 'mix' ? assign() : MODE};
+    step++; show(); return;
+  }
   const inBand = new Set(bandWords(BAND));
   const d = MODE === 'mix' ? due().filter(w => inBand.has(w) && !results.some(r => r.w === w && r.how !== 'recall' && r.step > step - CHECK_GAP)) : [];
   if(d.length && Math.random() < 0.4) item = {w: shuffle(d)[0], how: 'recall'};
@@ -685,7 +729,8 @@ function show(){
   const w = item.w, how = item.how, tag = how === 'recall'
     ? '🔁 Check-back: do you still remember this one?'
     : (MODE === 'mix' ? METHODS[how].icon + ' ' + METHODS[how].name : '');
-  $('num').textContent = 'Question ' + step + ' of ' + total + ' · ' + (item.fresh ? deckLine(BAND) : 'a word from earlier');
+  $('num').textContent = FULL ? 'Every-word test · ' + BAND_NAMES[BAND] + ': word ' + step + ' of ' + total
+    : 'Question ' + step + ' of ' + total + ' · ' + (item.fresh ? deckLine(BAND) : 'a word from earlier');
   $('method').textContent = tag; $('method').hidden = !tag;
   $('feedback').innerHTML = ''; $('next').hidden = true; $('opts').innerHTML = '';
   $('big').hidden = true; $('cover').hidden = true;
@@ -738,6 +783,7 @@ function answer(got, btn){
   const w = item.w, how = item.how, ok = got.toLowerCase() === w.toLowerCase();
   results.push({w, how, got, ok, step});
   if(item.fresh) useWord(BAND, w);
+  if(FULL){ FULL.results = results; saveFull(); }
   if(btn){
     [...$('opts').children].forEach(b => { b.disabled = true; if(b.textContent === w) b.classList.add('ok'); });
     if(!ok) btn.classList.add('no');
@@ -769,20 +815,27 @@ function answer(got, btn){
 }
 $('next').onclick = next;
 
-function finish(){
+function finish(stopped){
   $('test').hidden = true; $('done').hidden = false;
-  if(typeof gcEvent === 'function') gcEvent('finish/spelling-lab/' + MODE);
+  if(typeof gcEvent === 'function') gcEvent('finish/spelling-lab/' + MODE + (FULL ? '/every-word' + (stopped ? '-stopped' : '') : ''));
   window.scrollTo(0, 0);
   const s = results.filter(r => r.ok).length;
   $('score').textContent = s + ' out of ' + results.length;
+  if(FULL){
+    if(stopped && results.length < total) $('score').textContent += ' (' + (total - results.length) + ' words still to go: you can carry on later)';
+    else { $('score').textContent += ' · all ' + total + ' words done!'; FULL = null; saveFull(); }
+    FULL = null;
+  }
+  // in a long test, put the ones to practise first
+  if(results.length > 30) results = results.filter(r => !r.ok).concat(results.filter(r => r.ok));
   $('results').innerHTML = results.map(r => '<li>' + (r.ok ? '✅ ' : '❌ ') + esc(r.w)
     + (r.how === 'recall' ? ' 🔁' : '')
     + (r.ok ? '' : ' <span class="you">(you put ' + esc(r.got) + ')</span>') + '</li>').join('');
   drawStats();
   if(MODE !== 'spot') say(s + ' out of ' + results.length + '. Well done!');
 }
-$('restart').onclick = () => { $('done').hidden = true; $('setup').hidden = false; drawStats(); drawDeckInfo(); };
-$('band').addEventListener('change', drawDeckInfo);
+$('restart').onclick = () => { $('done').hidden = true; $('setup').hidden = false; drawStats(); drawDeckInfo(); drawResume(); };
+$('band').addEventListener('change', () => { drawDeckInfo(); drawCountLabel(); });
 
 /* ---------- What works for me ---------- */
 function drawStats(){
@@ -817,6 +870,8 @@ function drawStats(){
 $('mode').onchange = () => { $('voiceRow').hidden = $('mode').value === 'spot' || $('mode').value === 'look' || $('mode').value === 'gaps'; };
 drawStats();
 drawDeckInfo();
+drawCountLabel();
+drawResume();
 
 </script>
 </body>
