@@ -110,6 +110,13 @@ function gcEvent(path){
     display:flex; flex-wrap:wrap; justify-content:center; gap:9px;
     margin:0 auto; max-width:880px;
   }
+  .shop-callout{display:flex;align-items:center;gap:14px;max-width:760px;margin:16px auto 0;padding:14px 18px;background:#fff;border-radius:16px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.18);color:#1E2A3A;text-align:left}
+  .shop-callout:hover{transform:translateY(-1px)}
+  .shop-callout .sc-icon{font-size:2rem}
+  .shop-callout .sc-text{flex:1;display:flex;flex-direction:column;gap:2px;font-size:.92rem;line-height:1.35}
+  .shop-callout .sc-text b{font-size:1.05rem;color:#137873}
+  .shop-callout .sc-go{background:#1E9C97;color:#fff;font-weight:700;padding:10px 16px;border-radius:12px;white-space:nowrap}
+  @media (max-width:520px){ .shop-callout{flex-wrap:wrap;margin:14px 10px 0} .shop-callout .sc-go{width:100%;text-align:center} }
   .header-tile{
     display:inline-flex; align-items:center; gap:8px; width:auto; text-align:left;
     background:rgba(255,255,255,0.14); border:2px solid rgba(255,255,255,0.34);
@@ -292,6 +299,7 @@ main section{scroll-margin-top:14px}
     <a class="header-tile clickable ht-jump" href="#english"><span class="ht-icon">📚</span><span class="ht-title">English</span></a>
     <a class="header-tile clickable" href="spelling-lab.html"><span class="ht-icon">🧪</span><span class="ht-title">Spelling Lab</span></a>
     <a class="header-tile clickable" href="exam-technique.html"><span class="ht-icon">🎯</span><span class="ht-title">Exam tips</span></a>
+    <a class="header-tile clickable" href="shop.html"><span class="ht-icon">🛒</span><span class="ht-title">Shop</span></a>
     <a class="header-tile clickable ht-jump" href="#resources"><span class="ht-icon">📄</span><span class="ht-title">Resources</span></a>
     <a class="header-tile clickable ht-jump" href="#explore"><span class="ht-icon">🌍</span><span class="ht-title">Explore</span></a>
     <a class="header-tile clickable ht-jump" href="#wellbeing"><span class="ht-icon">🧘</span><span class="ht-title">Exam stress</span></a>
@@ -304,6 +312,11 @@ main section{scroll-margin-top:14px}
     <a class="header-tile clickable" href="https://www.young-enterprise.org.uk/what-we-do/resources" target="_blank" rel="noopener"><span class="ht-icon">💰</span><span class="ht-title">Money Basics</span></a>
     <a class="header-tile clickable" href="https://www.childline.org.uk/" target="_blank" rel="noopener"><span class="ht-icon">💚</span><span class="ht-title">Feeling stressed?</span></a>
 </div>
+  <a class="shop-callout" href="shop.html" onclick="gcEvent('shop/home-callout')">
+    <span class="sc-icon">📚</span>
+    <span class="sc-text"><b>New: printed practice books</b><span>Full practice papers for reading, maths, and grammar, punctuation &amp; spelling.</span></span>
+    <span class="sc-go">See the shop &rarr;</span>
+  </a>
 </header>
 
 <div class="curiosity-banner">
@@ -394,6 +407,14 @@ main section{scroll-margin-top:14px}
         </div>
         <span class="tile-sub">Real SATs papers back to 2000, organised by year, free.</span>
         <span class="tile-status">Browse &rarr;</span>
+      </a>
+      <a class="tile live t-purple" href="shop.html">
+        <div class="tile-header">
+          <span class="tile-icon">🛒</span>
+          <span class="tile-name">Shop: printed books</span>
+        </div>
+        <span class="tile-sub">Printed practice papers for every Year 6 SATs subject: reading, maths, and grammar, punctuation and spelling.</span>
+        <span class="tile-status">See the books &rarr;</span>
       </a>
       <a class="tile live t-teal" href="exam-technique.html">
         <div class="tile-header">
