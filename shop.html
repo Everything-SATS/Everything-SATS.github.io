@@ -85,7 +85,7 @@ function gcEvent(path){
 
   .shop{max-width:1000px;margin:0 auto;padding:0 14px 30px}
   .shop .intro{text-align:center;color:var(--ink);line-height:1.6;max-width:720px;margin:0 auto 18px}
-  .books{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px}
+  .books{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:18px}
   .book{background:var(--bg-alt);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column}
   .book img{width:100%;max-width:260px;height:auto;align-self:center;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.25);margin-bottom:14px}
   .book h2{font-size:1.15rem;color:var(--ink);margin:0 0 6px}
@@ -164,6 +164,16 @@ function gcEvent(path){
   <p class="ask">Would you buy this book?</p>
   <button class="yes" data-book="gps">👍 Yes, I'm interested</button>
   <p class="thanks" hidden>Thank you! We've counted your vote. <a href="mailto:everythingsats@yahoo.com?subject=Tell%20me%20when%20it's%20out%3A%20Year%206%20Grammar%2C%20Punctuation%20%26%20Spelling%20Practice%20Papers&body=Hello%2C%0A%0APlease%20email%20me%20when%20%22Year%206%20Grammar%2C%20Punctuation%20%26%20Spelling%20Practice%20Papers%22%20is%20available%20to%20buy.%0A%0AThank%20you">Want an email when it's out?</a></p>
+</div><div class="book">
+  <img src="shop/all-cover.jpg" alt="Cover of Year 6 SATs Practice Papers: The Complete Collection" width="560" height="792" loading="lazy">
+  <h2>Year 6 SATs Practice Papers: The Complete Collection</h2>
+  <p class="sub">All three books in one: reading, maths, and grammar, punctuation and spelling.</p>
+  <ul><li>9 full-length practice tests across all three subjects</li><li>Answers and mark schemes for every question</li><li>Reading skills guide, grammar words guide and spelling scripts</li><li>A score sheet for each subject</li><li>One set of Key facts: spelling word lists and maths facts</li></ul>
+  <div class="meta">Paperback &middot; A4 &middot; 212 pages &middot; ages 10&ndash;11</div>
+  <span class="buy">Coming soon</span>
+  <p class="ask">Would you buy this book?</p>
+  <button class="yes" data-book="all">👍 Yes, I'm interested</button>
+  <p class="thanks" hidden>Thank you! We've counted your vote. <a href="mailto:everythingsats@yahoo.com?subject=Tell%20me%20when%20it's%20out%3A%20Year%206%20SATs%20Practice%20Papers%3A%20The%20Complete%20Collection&body=Hello%2C%0A%0APlease%20email%20me%20when%20%22Year%206%20SATs%20Practice%20Papers%3A%20The%20Complete%20Collection%22%20is%20available%20to%20buy.%0A%0AThank%20you">Want an email when it's out?</a></p>
 </div></div>
 <div class="notice-card set">
   <h2 style="color:var(--teal-dark);margin-top:0">About the books</h2>
@@ -173,7 +183,7 @@ function gcEvent(path){
     <li>Everything on this website stays free, with no accounts and no paywall.</li>
   </ul>
   <p><b>Interested?</b> Press <b>👍 Yes, I'm interested</b> under a book. It only adds one to a count, so we know which books to finish first. No name or email is collected. If you'd like an email when the books are out, use the button below. It opens an email to us in your own email app (<a href="privacy.html" style="color:var(--teal-dark)">privacy</a>).</p>
-  <a class="all" href="mailto:everythingsats@yahoo.com?subject=Tell%20me%20when%20the%20books%20are%20out&body=Hello%2C%0A%0APlease%20email%20me%20when%20the%20Everything%20SATS%20printed%20books%20are%20available%20to%20buy.%0A%0AThank%20you" onclick="gcEvent('shop/interest/all')">🔔 Tell me about all three</a>
+  <a class="all" href="mailto:everythingsats@yahoo.com?subject=Tell%20me%20when%20the%20books%20are%20out&body=Hello%2C%0A%0APlease%20email%20me%20when%20the%20Everything%20SATS%20printed%20books%20are%20available%20to%20buy.%0A%0AThank%20you" onclick="gcEvent('shop/interest/all')">🔔 Tell me when the books are out</a>
 </div>
 </main>
 
