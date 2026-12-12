@@ -94,7 +94,14 @@ function gcEvent(path){
   .book .meta{font-size:.85rem;color:var(--ink-soft);margin-bottom:12px}
   .book .buy{margin-top:auto;display:block;text-align:center;padding:12px;border-radius:12px;font-weight:700;text-decoration:none;font-size:1rem}
   .book a.buy{background:var(--teal);color:#fff}
-  .book span.buy{background:var(--line);color:var(--ink-soft)}
+  .book span.buy{background:var(--line);color:var(--ink-soft);margin-top:auto}
+  .book .ask{text-align:center;margin:12px 0 6px;font-weight:700;color:var(--ink)}
+  .book button.yes{display:block;width:100%;padding:13px;border:none;border-radius:12px;font:inherit;font-weight:700;font-size:1.05rem;background:var(--teal);color:#fff;cursor:pointer}
+  .book button.yes:hover{background:var(--teal-dark)}
+  .book button.yes.done{background:#2e7d32;cursor:default}
+  .book .thanks{text-align:center;font-size:.9rem;color:var(--ink);margin:8px 0 0;line-height:1.5}
+  .book .thanks a{color:var(--teal-dark)}
+  .shop .all{display:inline-block;margin-top:6px;padding:10px 18px;border-radius:12px;background:var(--teal);color:#fff;font-weight:700;text-decoration:none}
   .shop .set{margin-top:22px}
   .shop .set p,.shop .set li{color:var(--ink);line-height:1.6}
   .lab-colours{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;background:rgba(255,255,255,.18);border-radius:999px;padding:6px 14px;margin:6px auto 10px;color:#fff;font-weight:700;font-size:.9rem}
@@ -134,6 +141,9 @@ function gcEvent(path){
   <ul><li>3 papers, 9 texts (stories, information texts and a poem), 120 questions</li><li>Answers and mark schemes, with a skill code on every answer</li><li>Reading skills guide with worked examples</li><li>Score sheet and skills tracker</li><li>Key facts: both spelling word lists and the maths facts</li></ul>
   <div class="meta">Paperback &middot; A4 &middot; 74 pages &middot; ages 10&ndash;11</div>
   <span class="buy">Coming soon</span>
+  <p class="ask">Would you buy this book?</p>
+  <button class="yes" data-book="reading">👍 Yes, I'm interested</button>
+  <p class="thanks" hidden>Thank you! We've counted your vote. <a href="mailto:everythingsats@yahoo.com?subject=Tell%20me%20when%20it's%20out%3A%20Year%206%20Reading%20Practice%20Papers&body=Hello%2C%0A%0APlease%20email%20me%20when%20%22Year%206%20Reading%20Practice%20Papers%22%20is%20available%20to%20buy.%0A%0AThank%20you">Want an email when it's out?</a></p>
 </div><div class="book">
   <img src="shop/maths-cover.jpg" alt="Cover of Year 6 Maths Practice Papers" width="560" height="792" loading="lazy">
   <h2>Year 6 Maths Practice Papers</h2>
@@ -141,6 +151,9 @@ function gcEvent(path){
   <ul><li>9 papers: 240 questions, 330 marks</li><li>Answers and mark schemes, including method marks</li><li>Score sheet and what-to-practise-next guide</li><li>Key facts: the formulas and number facts to know (no formula sheet in the real test)</li><li>Tests written only for this book</li></ul>
   <div class="meta">Paperback &middot; A4 &middot; 96 pages &middot; ages 10&ndash;11</div>
   <span class="buy">Coming soon</span>
+  <p class="ask">Would you buy this book?</p>
+  <button class="yes" data-book="maths">👍 Yes, I'm interested</button>
+  <p class="thanks" hidden>Thank you! We've counted your vote. <a href="mailto:everythingsats@yahoo.com?subject=Tell%20me%20when%20it's%20out%3A%20Year%206%20Maths%20Practice%20Papers&body=Hello%2C%0A%0APlease%20email%20me%20when%20%22Year%206%20Maths%20Practice%20Papers%22%20is%20available%20to%20buy.%0A%0AThank%20you">Want an email when it's out?</a></p>
 </div><div class="book">
   <img src="shop/gps-cover.jpg" alt="Cover of Year 6 Grammar, Punctuation &amp; Spelling Practice Papers" width="560" height="792" loading="lazy">
   <h2>Year 6 Grammar, Punctuation &amp; Spelling Practice Papers</h2>
@@ -148,6 +161,9 @@ function gcEvent(path){
   <ul><li>150 grammar and punctuation questions and 60 spellings</li><li>Spelling script for the adult to read aloud</li><li>Answers and mark schemes</li><li>Grammar words to know, with examples</li><li>Key facts: both statutory spelling word lists</li><li>Tests written only for this book</li></ul>
   <div class="meta">Paperback &middot; A4 &middot; 54 pages &middot; ages 10&ndash;11</div>
   <span class="buy">Coming soon</span>
+  <p class="ask">Would you buy this book?</p>
+  <button class="yes" data-book="gps">👍 Yes, I'm interested</button>
+  <p class="thanks" hidden>Thank you! We've counted your vote. <a href="mailto:everythingsats@yahoo.com?subject=Tell%20me%20when%20it's%20out%3A%20Year%206%20Grammar%2C%20Punctuation%20%26%20Spelling%20Practice%20Papers&body=Hello%2C%0A%0APlease%20email%20me%20when%20%22Year%206%20Grammar%2C%20Punctuation%20%26%20Spelling%20Practice%20Papers%22%20is%20available%20to%20buy.%0A%0AThank%20you">Want an email when it's out?</a></p>
 </div></div>
 <div class="notice-card set">
   <h2 style="color:var(--teal-dark);margin-top:0">About the books</h2>
@@ -156,6 +172,8 @@ function gcEvent(path){
     <li>Everything is written from scratch for Everything SATS. They are not real past papers and are not made or approved by the Standards and Testing Agency.</li>
     <li>Everything on this website stays free, with no accounts and no paywall.</li>
   </ul>
+  <p><b>Interested?</b> Press <b>👍 Yes, I'm interested</b> under a book. It only adds one to a count, so we know which books to finish first. No name or email is collected. If you'd like an email when the books are out, use the button below. It opens an email to us in your own email app (<a href="privacy.html" style="color:var(--teal-dark)">privacy</a>).</p>
+  <a class="all" href="mailto:everythingsats@yahoo.com?subject=Tell%20me%20when%20the%20books%20are%20out&body=Hello%2C%0A%0APlease%20email%20me%20when%20the%20Everything%20SATS%20printed%20books%20are%20available%20to%20buy.%0A%0AThank%20you" onclick="gcEvent('shop/interest/all')">🔔 Tell me about all three</a>
 </div>
 </main>
 
@@ -179,6 +197,23 @@ function applyReadingBg(){ const bg = loadReadingBg();
 function setReadingBg(bg){ try{ localStorage.setItem('sats_reading_bg', bg); }catch(e){} applyReadingBg(); if(typeof gcEvent === 'function') gcEvent('reading-bg/shop/' + bg); }
 applyReadingBg();
 document.querySelectorAll('.lab-sw').forEach(b => b.onclick = () => setReadingBg(b.dataset.bg));
+</script>
+<script>
+(function(){
+  var KEY='sats_shop_yes_v1', got={};
+  try{ got=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){}
+  function mark(btn){ btn.classList.add('done'); btn.textContent='✅ Thanks, vote counted'; btn.disabled=true; btn.nextElementSibling.hidden=false; }
+  document.querySelectorAll('button.yes').forEach(function(btn){
+    var k=btn.getAttribute('data-book');
+    if(got[k]) mark(btn);
+    btn.addEventListener('click',function(){
+      if(got[k]) return;
+      try{ if(window.gcEvent) gcEvent('shop/yes/'+k); }catch(e){}
+      got[k]=1; try{ localStorage.setItem(KEY,JSON.stringify(got)); }catch(e){}
+      mark(btn);
+    });
+  });
+})();
 </script>
 </body>
 </html>
