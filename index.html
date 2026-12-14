@@ -129,6 +129,26 @@ function gcEvent(path){
   .header-tile .ht-icon{display:inline; font-size:1.2rem; line-height:1; margin:0}
   .header-tile .ht-title{font-weight:700; font-size:1rem; margin:0; white-space:nowrap}
   .header-tile .ht-sub{display:none}
+  /* Phones: the whole header fits on one screen. Chips become a 4-across grid
+     of icon-over-label squares, title/tagline/mission bar shrink, shop strip is one line. */
+  @media (max-width:600px){
+    header.top{padding:14px 10px 14px}
+    header.top h1{font-size:2.3rem; margin:0 0 4px}
+    .tagline{font-size:.95rem; margin-top:4px}
+    .mission-bar{margin:10px auto 10px; padding:9px 12px; border-radius:14px}
+    .mission-bar b{font-size:1.1rem}
+    .mission-bar span{font-size:.82rem; margin-top:3px}
+    .header-tiles{display:grid; grid-template-columns:repeat(4,1fr); gap:6px}
+    .header-tile{flex-direction:column; justify-content:center; gap:3px; padding:7px 3px; border-radius:12px; text-align:center; min-height:58px}
+    .header-tile .ht-icon{font-size:1.25rem}
+    .header-tile .ht-title{font-size:.7rem; line-height:1.15; white-space:normal}
+    .shop-callout{flex-wrap:nowrap; margin:10px 0 0; padding:8px 10px; gap:10px}
+    .shop-callout .sc-icon{font-size:1.5rem}
+    .shop-callout .sc-text{font-size:.78rem}
+    .shop-callout .sc-text span{display:none}
+    .shop-callout .sc-text b{font-size:.92rem}
+    .shop-callout .sc-go{width:auto; padding:8px 10px; font-size:.85rem}
+  }
   .overlay{
     position:fixed; inset:0; background:rgba(15,20,30,0.55); display:none;
     align-items:center; justify-content:center; padding:16px; z-index:50;
