@@ -602,8 +602,10 @@ function genNumPlace(diff){
              `${n} rounds to ${commas(ans)}.`] };
   }
   if(kind === "digitvalue_small"){
+    // Only ask about a digit that appears once (and is not 0): "the digit 2" in 2,320 could mean either 2.
     const n = randInt(1000, 9999), pos = randInt(0, 3);
     const s = String(n), digit = Number(s[pos]);
+    if(digit === 0 || s.split(s[pos]).length !== 2) return genNumPlace(diff);
     const place = [1000, 100, 10, 1][pos];
     return { code:"4N2a", text:`In the number ${commas(n)}, what is the value of the digit ${digit}?`, answer: digit * place,
       steps:[`The digit ${digit} sits in the ${["thousands","hundreds","tens","ones"][pos]} column.`,
@@ -642,7 +644,7 @@ function genNumPlace(diff){
     const digits = diff === 3 ? 7 : diff === 2 ? 6 : 5;
     let n = randInt(Math.pow(10, digits-1), Math.pow(10, digits) - 1);
     const s = String(n), pos = randInt(0, s.length - 1), digit = Number(s[pos]);
-    if(digit === 0) return genNumPlace(diff);
+    if(digit === 0 || s.split(s[pos]).length !== 2) return genNumPlace(diff);   // the digit must appear only once
     const place = Math.pow(10, s.length - 1 - pos);
     const names = {1:"ones",10:"tens",100:"hundreds",1000:"thousands",10000:"ten thousands",100000:"hundred thousands",1000000:"millions"};
     return { code: digits >= 7 ? "6N3" : "5N3a", text:`In the number ${commas(n)}, what is the value of the digit ${digit}?`, answer: digit * place,

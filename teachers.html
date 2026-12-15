@@ -890,9 +890,13 @@ function genNumPlace(diff){
       return { text:`Round ${n} to the nearest ${r}.`, answer:rounded,
         steps:[`Look at the digit in the ${r===10?'ones':'tens'} place to decide whether to round up or down.`, `${n} rounds to ${rounded}.`] };
     }
-    const n = randInt(1000,9999);
-    const digits = String(n).split('');
-    const pos = randInt(0,2);
+    // Only ask about a digit that appears once (and is not 0): "the digit 2" in 2,320 could mean either 2.
+    let n, digits, pos;
+    do {
+      n = randInt(1000,9999);
+      digits = String(n).split('');
+      pos = randInt(0,2);
+    } while(digits[pos] === "0" || digits.filter(d => d === digits[pos]).length > 1);
     const placeNames = ["ones","tens","hundreds","thousands"];
     const placeIdx = digits.length-1-pos;
     const digit = digits[pos];
@@ -918,9 +922,12 @@ function genNumPlace(diff){
              `In order: ${sorted.map(commas).join(', ')}`] };
   }
   if(kind === "placevalue"){
-    const n = randInt(diff===3?1000000:100000, diff===3?9999999:999999);
-    const digits = String(n).split('');
-    const pos = randInt(0, digits.length-2);
+    let n, digits, pos;
+    do {
+      n = randInt(diff===3?1000000:100000, diff===3?9999999:999999);
+      digits = String(n).split('');
+      pos = randInt(0, digits.length-2);
+    } while(digits[pos] === "0" || digits.filter(d => d === digits[pos]).length > 1);
     const placeNames = ["ones","tens","hundreds","thousands","ten thousands","hundred thousands","millions"];
     const placeIdx = digits.length - 1 - pos;
     const digit = digits[pos];
