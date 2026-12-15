@@ -127,6 +127,50 @@ function gcEvent(path){
   .score{text-align:center;color:var(--ink);margin:0 0 8px}
   @media (max-width:480px){ .sentence{font-size:1.1rem} .big{font-size:1.7rem} ul.res{columns:1} }
   @media (prefers-reduced-motion: reduce){ .speaking{animation:none} }
+  /* ---- tidy layout (2026-12-15) ---- */
+  header.top .section-nav{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:12px -18px 0;padding:12px 18px 2px;mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  header.top .section-nav::-webkit-scrollbar{display:none}
+  header.top .section-nav a{flex:0 0 auto}
+  .lab-colours{flex-wrap:nowrap;gap:5px;padding:5px 10px;margin:10px auto 0;font-size:.8rem;max-width:100%;overflow-x:auto;scrollbar-width:none}
+  .lab-colours::-webkit-scrollbar{display:none}
+  .lab-colours .lab-sw{flex:0 0 auto;width:22px;height:22px}
+  .setup-h{margin:0 0 12px;font-size:1.15rem;color:var(--teal-dark);text-align:center}
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
+  .lab .mode-card{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:12px;font-weight:400;font-size:.9rem;line-height:1.3}
+  .lab .mode-card .mi{font-size:1.5rem;line-height:1}
+  .lab .mode-card b{font-size:1rem;color:var(--ink)}
+  .lab .mode-card small{color:var(--ink-soft);font-size:.8rem}
+  .lab .mode-card.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px}
+  .lab .mode-card.wide .mt{display:flex;flex-direction:column;gap:2px}
+  .lab .mode-card .rec{display:inline-block;background:#2e9d4f;color:#fff;font-size:.68rem;font-weight:800;border-radius:999px;padding:2px 8px;margin-left:4px;vertical-align:2px;letter-spacing:.03em}
+  .lab .mode-card.on{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 10%,var(--bg));box-shadow:0 0 0 2px var(--teal) inset}
+  .lab .mode-card:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+  .settings{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin:0 0 10px}
+  .settings .field{display:flex;flex-direction:column;gap:5px;font-size:.85rem;font-weight:700;color:var(--ink-soft)}
+  .settings .field.full{grid-column:1/-1}
+  .settings select{width:100%}
+  .deck-pill{text-align:center;margin:4px 0 14px}
+  .deck-pill span{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:7px 12px;font-size:.8rem;line-height:1.45;color:var(--ink-soft)}
+  .deck-pill span:empty{display:none}
+  .lab button.go{display:block;width:100%;font-size:1.15rem;padding:15px;border-radius:14px;box-shadow:0 4px 12px rgba(19,120,115,.25)}
+  .lab #resume{display:block;width:100%;margin-top:10px}
+  .lab #resume[hidden]{display:none}
+  .stats-empty{display:flex;gap:12px;align-items:center;background:var(--bg);border:1px dashed var(--line);border-radius:14px;padding:12px 14px}
+  .stats-empty .se-i{font-size:1.8rem}
+  .stats-empty p{margin:0!important;font-size:.88rem!important}
+  details.howto{background:var(--bg-alt);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:16px;padding:0 20px}
+  details.howto summary{cursor:pointer;list-style:none;padding:16px 0;font-weight:800;color:var(--teal-dark);display:flex;justify-content:space-between;align-items:center}
+  details.howto summary::-webkit-details-marker{display:none}
+  details.howto summary::after{content:'+';font-size:1.4rem;line-height:1}
+  details.howto[open] summary::after{content:'–'}
+  details.howto .hw{display:grid;gap:10px;padding:0 0 18px}
+  details.howto .hw div{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:.9rem;line-height:1.5;color:var(--ink-soft)}
+  details.howto .hw b{color:var(--ink)}
+  @media (max-width:480px){
+    .notice-card#setup{padding:16px 14px}
+    .lab .mode-card{padding:10px}
+    .lab .mode-card small{font-size:.76rem}
+  }
 </style>
 </head>
 <body>
@@ -136,7 +180,7 @@ function gcEvent(path){
   <h1>🧪 Spelling Lab</h1>
   <p>Everybody learns differently. Try new ways to practise spellings, or mix them all and find out what helps you remember best.</p>
   <button class="home-btn" onclick="location.href='index.html'" aria-label="Back to Everything SATS home">🏠</button>
-  <div style="text-align:center"><div class="lab-colours">🎨 Background colour: <button class="lab-sw" type="button" style="background:#FFFFFF" data-bg="white" title="White" aria-label="White background"></button><button class="lab-sw" type="button" style="background:#FDF6E3" data-bg="cream" title="Cream" aria-label="Cream background"></button><button class="lab-sw" type="button" style="background:#E8F2FB" data-bg="blue" title="Blue" aria-label="Blue background"></button><button class="lab-sw" type="button" style="background:#EAF7EC" data-bg="green" title="Green" aria-label="Green background"></button><button class="lab-sw" type="button" style="background:#FCEAEF" data-bg="rose" title="Rose" aria-label="Rose background"></button><button class="lab-sw" type="button" style="background:#EDEEF0" data-bg="grey" title="Grey" aria-label="Grey background"></button><button class="lab-sw" type="button" style="background:#FFF6C2" data-bg="yellow" title="Yellow" aria-label="Yellow background"></button><button class="lab-sw" type="button" style="background:#FDE6D4" data-bg="peach" title="Peach" aria-label="Peach background"></button><button class="lab-sw" type="button" style="background:#FBDDBB" data-bg="orange" title="Orange" aria-label="Orange background"></button><button class="lab-sw" type="button" style="background:#ECE3F9" data-bg="lilac" title="Lilac" aria-label="Lilac background"></button><button class="lab-sw" type="button" style="background:#D9F3F1" data-bg="aqua" title="Aqua" aria-label="Aqua background"></button></div></div>
+  <div style="text-align:center"><div class="lab-colours">🎨 <button class="lab-sw" type="button" style="background:#FFFFFF" data-bg="white" title="White" aria-label="White background"></button><button class="lab-sw" type="button" style="background:#FDF6E3" data-bg="cream" title="Cream" aria-label="Cream background"></button><button class="lab-sw" type="button" style="background:#E8F2FB" data-bg="blue" title="Blue" aria-label="Blue background"></button><button class="lab-sw" type="button" style="background:#EAF7EC" data-bg="green" title="Green" aria-label="Green background"></button><button class="lab-sw" type="button" style="background:#FCEAEF" data-bg="rose" title="Rose" aria-label="Rose background"></button><button class="lab-sw" type="button" style="background:#EDEEF0" data-bg="grey" title="Grey" aria-label="Grey background"></button><button class="lab-sw" type="button" style="background:#FFF6C2" data-bg="yellow" title="Yellow" aria-label="Yellow background"></button><button class="lab-sw" type="button" style="background:#FDE6D4" data-bg="peach" title="Peach" aria-label="Peach background"></button><button class="lab-sw" type="button" style="background:#FBDDBB" data-bg="orange" title="Orange" aria-label="Orange background"></button><button class="lab-sw" type="button" style="background:#ECE3F9" data-bg="lilac" title="Lilac" aria-label="Lilac background"></button><button class="lab-sw" type="button" style="background:#D9F3F1" data-bg="aqua" title="Aqua" aria-label="Aqua background"></button></div></div>
   <div class="section-nav">
     <a href="arithmetic.html">🔢 Arithmetic</a>
     <a href="reasoning.html">🧩 Reasoning</a>
@@ -154,21 +198,25 @@ function gcEvent(path){
 
 <main class="lab">
 <div class="notice-card" id="setup">
-  <div class="lab-row"><label>How: <select id="mode">
-    <option value="mix" selected>🔀 Mix them all + find what works for me</option>
-    <option value="listen">🎧 Listen and write (like the real test)</option>
-    <option value="spot">🔍 Spot the correct spelling</option>
-    <option value="look">👀 Look, cover, write</option>
-    <option value="gaps">🧩 Missing letters</option>
-  </select></label></div>
-  <div class="lab-row">
-    <label>Words: <select id="band"><option value="y34">Year 3–4 list</option><option value="y56" selected>Year 5–6 list</option><option value="mix">Both lists</option><option value="pre">Prefixes (un, dis, im, il, ir...)</option></select></label>
-    <label>How many: <select id="count"><option>10</option><option selected>20</option><option>30</option><option value="all">Every word</option></select></label>
+  <h2 class="setup-h">How do you want to practise?</h2>
+  <select id="mode" hidden aria-hidden="true" tabindex="-1">
+    <option value="mix" selected>Mix them all</option><option value="listen">Listen and write</option><option value="spot">Spot the spelling</option><option value="look">Look, cover, write</option><option value="gaps">Missing letters</option>
+  </select>
+  <div class="modes" role="radiogroup" aria-label="How to practise">
+    <button type="button" class="mode-card wide on" data-mode="mix" role="radio" aria-checked="true"><span class="mi">🔀</span><span class="mt"><b>Mix them all <span class="rec">BEST</span></b><small>Try every way and find out which one helps you remember.</small></span></button>
+    <button type="button" class="mode-card" data-mode="listen" role="radio" aria-checked="false"><span class="mi">🎧</span><b>Listen and write</b><small>Like the real spelling test</small></button>
+    <button type="button" class="mode-card" data-mode="spot" role="radio" aria-checked="false"><span class="mi">🔍</span><b>Spot the spelling</b><small>Pick the right one of four</small></button>
+    <button type="button" class="mode-card" data-mode="look" role="radio" aria-checked="false"><span class="mi">👀</span><b>Look, cover, write</b><small>Then write it from memory</small></button>
+    <button type="button" class="mode-card" data-mode="gaps" role="radio" aria-checked="false"><span class="mi">🧩</span><b>Missing letters</b><small>Fill in the tricky bit</small></button>
   </div>
-  <p class="small" id="deckInfo" style="text-align:center;margin:4px 0 0"></p>
-  <div class="lab-row" id="voiceRow"><label>Voice: <select id="voice"></select></label></div>
-  <div class="lab-row"><button id="start">▶ Start</button></div>
-  <div class="lab-row"><button class="alt" id="resume" hidden></button></div>
+  <div class="settings">
+    <label class="field">Words<select id="band"><option value="y34">Year 3–4 list</option><option value="y56" selected>Year 5–6 list</option><option value="mix">Both lists</option><option value="pre">Prefixes (un, dis, im...)</option></select></label>
+    <label class="field">How many<select id="count"><option>10</option><option selected>20</option><option>30</option><option value="all">Every word</option></select></label>
+    <label class="field full" id="voiceRow">Voice<select id="voice"></select></label>
+  </div>
+  <div class="deck-pill"><span id="deckInfo"></span></div>
+  <button id="start" class="go">▶ Start</button>
+  <button class="alt" id="resume" hidden></button>
   <div class="stats"></div>
 </div>
 
@@ -197,19 +245,18 @@ function gcEvent(path){
   <div class="stats"></div>
 </div>
 
-<div class="notice-card">
-  <h2>The five ways</h2>
-  <ul>
-    <li><b>🎧 Listen and write</b>: you hear the word, a sentence using it, then the word again, just like Paper 2 of the real test. Type the missing word.</li>
-    <li><b>🔍 Spot the spelling</b>: pick the right spelling out of four. The wrong ones are the mistakes people really make.</li>
-    <li><b>👀 Look, cover, write</b>: look at the word, say it out loud, cover it, then write it from memory.</li>
-    <li><b>🧩 Missing letters</b>: see the word with the tricky letters missing, then write the whole word.</li>
-    <li><b>🔀 Mix them all</b>: each new word is learned one of the four ways. A few questions later it comes back as a check-back, read out like the real test. The way that helps you remember the most words wins, and it then gets more of your new words.</li>
-  </ul>
-  <p>Choose <b>Prefixes</b> to practise words like <i>disappear</i>, <i>misspell</i>, <i>impossible</i>, <i>illegal</i> and <i>irregular</i>. After each one you see the rule.</p>
-  <p>The voice is your device's own, so nothing is sent anywhere, and your results are only saved on this device. If two children share a device, their results get mixed together.</p>
-  <p>The classic Look, Say, Cover, Write, Check practice is still on the <a href="spelling.html" style="color:var(--teal-dark);font-weight:700">🔤 Spelling</a> page.</p>
-</div>
+<details class="howto">
+  <summary>How each way works</summary>
+  <div class="hw">
+    <div><b>🔀 Mix them all</b>: each new word is learned one of the four ways. A few questions later it comes back as a check-back, read out like the real test. The way that helps you remember the most words wins, and then gets more of your new words.</div>
+    <div><b>🎧 Listen and write</b>: you hear the word, a sentence using it, then the word again, just like Paper 2 of the real test. Type the missing word.</div>
+    <div><b>🔍 Spot the spelling</b>: pick the right spelling out of four. The wrong ones are the mistakes people really make.</div>
+    <div><b>👀 Look, cover, write</b>: look at the word, say it out loud, cover it, then write it from memory.</div>
+    <div><b>🧩 Missing letters</b>: see the word with the tricky letters missing, then write the whole word.</div>
+    <div><b>Prefixes</b>: choose it under Words to practise words like <i>disappear</i>, <i>misspell</i>, <i>impossible</i>, <i>illegal</i> and <i>irregular</i>. After each one you see the rule.</div>
+    <div>The voice is your device's own, so nothing is sent anywhere, and results are only saved on this device. If two children share a device, their results get mixed together. The classic Look, Say, Cover, Write, Check practice is still on the <a href="spelling.html" style="color:var(--teal-dark);font-weight:700">🔤 Spelling</a> page.</div>
+  </div>
+</details>
 </main>
 
 <footer>
@@ -594,11 +641,15 @@ const waiting = () => Object.keys(S.words).filter(w => !S.words[w].checked).leng
 let voices = [];
 function loadVoices(){
   voices = synth ? synth.getVoices() : [];
-  const gb = voices.filter(v => /en-GB/i.test(v.lang));
+  // Android reports en_GB (underscore), desktop en-GB: accept both, and spot UK voices by name too
+  const isGB = v => /^en[-_]GB/i.test(v.lang) || /united kingdom|\buk\b|british|google uk/i.test(v.name);
+  const gb = voices.filter(isGB);
   const list = gb.length ? gb : voices.filter(v => /^en/i.test(v.lang));
-  $('voice').innerHTML = list.map(v => '<option value="' + voices.indexOf(v) + '">' + esc(v.name) + '</option>').join('');
+  const nice = v => isGB(v) && /^(english|google)/i.test(v.name) ? 'British English' + (gb.length > 1 ? ' (' + esc(v.name) + ')' : '') : esc(v.name);
+  $('voice').innerHTML = list.map(v => '<option value="' + voices.indexOf(v) + '">' + nice(v) + '</option>').join('');
   const pref = list.findIndex(v => /natural|online|sonia|libby|ryan|google uk/i.test(v.name));
   if(pref >= 0) $('voice').selectedIndex = pref;
+  else { const loc = list.findIndex(v => v.localService !== false && isGB(v)); if(loc > 0) $('voice').selectedIndex = loc; }
 }
 if(synth){ loadVoices(); synth.onvoiceschanged = loadVoices; }
 function say(text, rate=0.9){
@@ -869,7 +920,8 @@ function drawStats(){
   const b = best(), checkedAll = MKEYS.reduce((t,m) => t + S.stats[m].checked, 0);
   let html = '<h3>📊 What works for me</h3>';
   if(!S.n){
-    html += '<p class="small">Choose <b>🔀 Mix them all</b>. Each new word is learned a different way, then checked again a few questions later. The way that helps you <i>remember</i> the most words wins.</p>';
+    document.querySelectorAll('.stats').forEach(el => el.innerHTML = '<div class="stats-empty"><span class="se-i">📊</span><p><b>What works for me</b><br>Play <b>Mix them all</b> and your results show up here: which way helps you remember the most words.</p></div>');
+    return;
   } else if(b){
     html += '<p class="win">🏆 So far, <b>' + METHODS[b].icon + ' ' + METHODS[b].name + '</b> helps you remember best: '
       + S.stats[b].kept + ' out of ' + S.stats[b].checked + ' remembered. It now gets half your new words.</p>';
@@ -895,6 +947,10 @@ function drawStats(){
   });
 }
 $('mode').onchange = () => { $('voiceRow').hidden = $('mode').value === 'spot' || $('mode').value === 'look' || $('mode').value === 'gaps'; };
+document.querySelectorAll('.mode-card').forEach(card => card.onclick = () => {
+  document.querySelectorAll('.mode-card').forEach(c => { c.classList.toggle('on', c === card); c.setAttribute('aria-checked', c === card); });
+  $('mode').value = card.dataset.mode; $('mode').onchange();
+});
 drawStats();
 drawDeckInfo();
 drawCountLabel();
