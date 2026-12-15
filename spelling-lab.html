@@ -646,17 +646,36 @@ function loadVoices(){
   const gb = voices.filter(isGB);
   const list = gb.length ? gb : voices.filter(v => /^en/i.test(v.lang));
   const nice = v => isGB(v) && /^(english|google)/i.test(v.name) ? 'British English' + (gb.length > 1 ? ' (' + esc(v.name) + ')' : '') : esc(v.name);
-  $('voice').innerHTML = list.map(v => '<option value="' + voices.indexOf(v) + '">' + nice(v) + '</option>').join('');
-  const pref = list.findIndex(v => /natural|online|sonia|libby|ryan|google uk/i.test(v.name));
-  if(pref >= 0) $('voice').selectedIndex = pref;
-  else { const loc = list.findIndex(v => v.localService !== false && isGB(v)); if(loc > 0) $('voice').selectedIndex = loc; }
+  $('voice').innerHTML = '<option value="libby">Libby (British, recorded)</option>'
+    + list.map(v => '<option value="' + voices.indexOf(v) + '">' + nice(v) + '</option>').join('');
+  let saved = null; try{ saved = localStorage.getItem('sats_lab_voice'); }catch(e){}
+  const savedIdx = saved ? [...$('voice').options].findIndex(o => o.value === saved || o.textContent === saved) : -1;
+  $('voice').selectedIndex = savedIdx >= 0 ? savedIdx : 0;   // Libby unless they chose another voice
 }
-if(synth){ loadVoices(); synth.onvoiceschanged = loadVoices; }
+if(synth){ loadVoices(); synth.onvoiceschanged = loadVoices; } else loadVoices();
+$('voice').addEventListener('change', () => { const o = $('voice').selectedOptions[0];
+  try{ localStorage.setItem('sats_lab_voice', o.value === 'libby' ? 'libby' : o.textContent); }catch(e){} });
+/* Libby: every word pre-recorded (lab-audio/<kind>-<word>.mp3): w = "The word is ...", s = sentence,
+   x = word on its own, z = word slowly. If a clip will not play, the device voice says it instead. */
+const libbyOn = () => $('voice').value === 'libby';
+let curAudio = null;
+function stopAll(){ readToken++; if(synth) synth.cancel(); if(curAudio){ curAudio.pause(); curAudio = null; } }
+function speakClip(kind, w, text, rate=0.9){
+  if(!libbyOn()) return say(text, rate);
+  return new Promise(res => {
+    let done = false; const fin = () => { if(!done){ done = true; res(); } };
+    const a = new Audio('lab-audio/' + kind + '-' + w.toLowerCase() + '.mp3'); curAudio = a;
+    a.onended = fin;
+    a.onerror = () => { if(done) return; done = true; if(curAudio === a) curAudio = null; say(text, rate).then(res); };
+    const p = a.play(); if(p && p.catch) p.catch(() => a.onerror());
+    setTimeout(fin, 12000);
+  });
+}
 function say(text, rate=0.9){
   return new Promise(res => {
     if(!synth) return res();
     const u = new SpeechSynthesisUtterance(text);
-    const v = voices[+$('voice').value];
+    const v = libbyOn() ? voices.find(x => /^en[-_]GB/i.test(x.lang)) : voices[+$('voice').value];
     if(v){ u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
     u.rate = rate; u.onend = u.onerror = res; synth.speak(u);
     setTimeout(res, 9000); // never hang if a phone drops the end event
@@ -664,12 +683,12 @@ function say(text, rate=0.9){
 }
 let readToken = 0;
 async function readItem(){
-  if(!synth) return;
-  synth.cancel(); const t = ++readToken, w = item.w;
+  if(!synth && !libbyOn()) return;
+  stopAll(); const t = readToken, w = item.w;
   $('again').classList.add('speaking');
-  await say('The word is ' + w + '.'); if(t !== readToken) return;
-  await pause(400); await say(SENTENCES[w]); if(t !== readToken) return;
-  await pause(400); await say('The word is ' + w + '.');
+  await speakClip('w', w, 'The word is ' + w + '.'); if(t !== readToken) return;
+  await pause(400); await speakClip('s', w, SENTENCES[w]); if(t !== readToken) return;
+  await pause(400); await speakClip('w', w, 'The word is ' + w + '.');
   if(t === readToken) $('again').classList.remove('speaking');
 }
 
@@ -765,11 +784,11 @@ if($('resume')) $('resume').onclick = () => {
 // user, 2026-12-11: you must always be able to get back to the options.
 // An every-word test is saved after each answer, so it can be carried on later.
 if($('back')) $('back').onclick = () => {
-  if(synth){ readToken++; synth.cancel(); }
+  stopAll();
   FULL = null; $('test').hidden = true; $('done').hidden = true; $('setup').hidden = false;
   drawStats(); drawDeckInfo(); drawResume(); window.scrollTo(0, 0);
 };
-if($('stop')) $('stop').onclick = () => { if(synth){ readToken++; synth.cancel(); } finish(true); };
+if($('stop')) $('stop').onclick = () => { stopAll(); finish(true); };
 function next(){
   if(step >= total){ finish(); return; }
   if(FULL){
@@ -830,7 +849,7 @@ function show(){
     $('sentence').innerHTML = sentenceWith('<b>' + esc(w) + '</b>');
     $('check').hidden = true; $('cover').hidden = false;
     $('feedback').innerHTML = '<div class="tip">Look at it carefully and say it out loud. Then cover it.</div>';
-    say(w, 0.8);
+    speakClip('x', w, w, 0.8);
     return;
   }
   if(how === 'gaps'){ $('big').textContent = gapped(w); $('big').hidden = false; }
@@ -848,7 +867,7 @@ $('cover').onclick = () => {
   $('sentence').innerHTML = sentenceWith(inputBox); wireInput();
 };
 $('again').onclick = readItem;
-$('slow').onclick = () => { if(synth){ readToken++; synth.cancel(); say(item.w, 0.55); } };
+$('slow').onclick = () => { stopAll(); speakClip('z', item.w, item.w, 0.55); };
 $('check').onclick = () => {
   const got = $('ans').value.trim();
   if(!got){ $('ans').focus(); return; }
@@ -857,7 +876,7 @@ $('check').onclick = () => {
 
 function answer(got, btn){
   if(answered) return; answered = true;
-  if(synth){ readToken++; synth.cancel(); }
+  stopAll();
   const w = item.w, how = item.how, ok = got.toLowerCase() === w.toLowerCase();
   results.push({w, how, got, ok, step});
   if(item.fresh) useWord(BAND, w);
@@ -910,7 +929,7 @@ function finish(stopped){
     + (r.how === 'recall' ? ' 🔁' : '')
     + (r.ok ? '' : ' <span class="you">(you put ' + esc(r.got) + ')</span>') + '</li>').join('');
   drawStats();
-  if(MODE !== 'spot') say(s + ' out of ' + results.length + '. Well done!');
+  if(MODE !== 'spot' && !libbyOn()) say(s + ' out of ' + results.length + '. Well done!');
 }
 $('restart').onclick = () => { $('done').hidden = true; $('setup').hidden = false; drawStats(); drawDeckInfo(); drawResume(); };
 $('band').addEventListener('change', () => { drawDeckInfo(); drawCountLabel(); });
